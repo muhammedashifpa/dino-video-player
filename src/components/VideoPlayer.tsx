@@ -85,58 +85,71 @@ export function VideoPlayer({ video, isMinimized }: VideoPlayerProps) {
       {/* Custom Controls Overlay (Only if not minimized) */}
       {!isMinimized && (
         <div className={cn(
-          "absolute inset-0 bg-black/40 flex flex-col justify-end p-4 transition-opacity duration-300",
+          "absolute inset-0 flex flex-col justify-between bg-black/30 p-4 transition-opacity duration-300",
           isControlsVisible || !isPlaying ? "opacity-100" : "opacity-0"
         )}>
-           {/* Center Play Button if paused */}
-           {!isPlaying && (
-             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                <div className="w-16 h-16 bg-black/50 rounded-full flex items-center justify-center backdrop-blur-sm">
-                   <span className="material-symbols-outlined text-white text-4xl filled-icon">
-                     play_arrow
-                   </span>
-                </div>
-             </div>
-           )}
+           {/* Top Controls */}
+           <div className="flex items-center justify-between">
+              <button 
+                className="flex items-center justify-center rounded-full bg-black/40 p-1.5 text-white"
+                onClick={(e) => { e.stopPropagation(); usePlayerStore.getState().minimize(); }}
+              >
+                 <span className="material-symbols-outlined text-xl">expand_more</span>
+              </button>
+              <div className="flex gap-4">
+                 <span className="material-symbols-outlined text-white cursor-pointer">cast</span>
+                 <span className="material-symbols-outlined text-white cursor-pointer">settings</span>
+              </div>
+           </div>
 
-           {/* Controls Bar */}
-           <div className="flex flex-col gap-2" onClick={e => e.stopPropagation()}>
-              {/* Progress Bar */}
-              <input 
-                type="range"
-                min="0"
-                max="100"
-                value={progress}
-                onChange={handleSeek}
-                className="w-full h-1 bg-white/30 rounded-lg appearance-none cursor-pointer accent-primary hover:bg-white/50 transition-all"
-              />
+           {/* Center Controls */}
+           <div className="flex items-center justify-center gap-12 text-white" onClick={e => e.stopPropagation()}>
+              <button onClick={() => skip(-10)} className="flex items-center justify-center transition-transform active:scale-90 hover:text-primary">
+                 <span className="material-symbols-outlined text-4xl">replay_10</span>
+              </button>
               
-              <div className="flex items-center justify-between mt-1">
-                 <div className="flex items-center gap-4">
-                    <button onClick={() => skip(-10)} className="text-white hover:text-primary">
-                       <span className="material-symbols-outlined text-2xl">replay_10</span>
-                    </button>
-                    
-                    <button onClick={togglePlay} className="text-white hover:text-primary">
-                       <span className="material-symbols-outlined text-4xl filled-icon">
-                          {isPlaying ? 'pause' : 'play_arrow'}
-                       </span>
-                    </button>
+              <button 
+                onClick={togglePlay} 
+                className="flex h-16 w-16 items-center justify-center rounded-full bg-white/20 backdrop-blur-md transition-transform active:scale-95 hover:bg-white/30"
+              >
+                 <span className="material-symbols-outlined text-5xl fill-1">
+                    {isPlaying ? 'pause' : 'play_arrow'}
+                 </span>
+              </button>
 
-                    <button onClick={() => skip(10)} className="text-white hover:text-primary">
-                       <span className="material-symbols-outlined text-2xl">forward_10</span>
-                    </button>
+              <button onClick={() => skip(10)} className="flex items-center justify-center transition-transform active:scale-90 hover:text-primary">
+                 <span className="material-symbols-outlined text-4xl">forward_10</span>
+              </button>
+           </div>
 
-                    <span className="text-xs text-white font-medium ml-2">
-                       {formatTime(currentTime)} / {formatTime(duration)}
-                    </span>
-                 </div>
+           {/* Bottom Progress Bar & Time */}
+           <div className="flex flex-col gap-2" onClick={e => e.stopPropagation()}>
+              <div className="relative h-1 w-full rounded-full bg-white/30 group/progress cursor-pointer">
+                 {/* Progress Fill with Glow */}
+                 <div 
+                   className="absolute top-0 left-0 h-full rounded-full bg-primary shadow-[0_0_10px_rgba(173,43,238,0.8)]"
+                   style={{ width: `${progress}%` }}
+                 ></div>
+                 {/* Thumb (only visible on hover/active? Stitch shows it always, let's keep it simple) */}
+                 <div 
+                   className="absolute top-1/2 h-3 w-3 -translate-y-1/2 rounded-full bg-primary border-2 border-white"
+                   style={{ left: `${progress}%` }}
+                 ></div>
                  
-                 <div className="flex items-center gap-2">
-                    <button className="text-white/80 hover:text-white">
-                       <span className="material-symbols-outlined">fullscreen</span>
-                    </button>
-                 </div>
+                 {/* Input Overlay */}
+                 <input 
+                   type="range"
+                   min="0"
+                   max="100"
+                   value={progress}
+                   onChange={handleSeek}
+                   className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                 />
+              </div>
+              
+              <div className="flex items-center justify-between px-1 text-[10px] font-medium text-white/90">
+                 <span>{formatTime(currentTime)}</span>
+                 <span>{formatTime(duration)}</span>
               </div>
            </div>
         </div>

@@ -31,6 +31,9 @@ export function PlayerOverlay() {
       borderRadius: 0,
       height: "100%",
       bottom: 0,
+      left: 0,
+      right: 0,
+      width: "100%",
     },
     mini: { 
       y: 0, 
@@ -59,7 +62,7 @@ export function PlayerOverlay() {
            dragElastic={isMinimized ? 0.05 : 0.2} 
            onDragEnd={handleDragEnd}
            className={cn(
-             "fixed z-50 bg-background-dark overflow-hidden shadow-2xl origin-bottom",
+             "absolute z-50 bg-background-dark overflow-hidden shadow-2xl origin-bottom",
              isMinimized ? "mx-2 border border-border-dark/50" : "inset-0 w-full h-full"
            )}
            style={{ touchAction: "none" }} // Prevent browser scrolling while dragging
@@ -113,53 +116,81 @@ export function PlayerOverlay() {
 
               {/* Full Screen Stats & Related */}
               {!isMinimized && (
-                 <motion.div 
+                  <motion.div 
                    initial={{ opacity: 0 }}
                    animate={{ opacity: 1 }}
                    transition={{ delay: 0.2 }}
-                   className="flex-1 overflow-y-auto bg-background-dark p-4 pb-32"
+                   className="flex-1 overflow-y-auto bg-background-dark/50"
                  >
                     {/* Minimize Handle */}
-                     <div className="w-full flex justify-center pb-4 pt-1" onClick={minimize}>
-                        <div className="w-12 h-1 bg-slate-700 rounded-full" />
+                     <div className="w-full flex justify-center pb-2 pt-3 shrink-0" onClick={minimize}>
+                        <div className="w-12 h-1.5 bg-white/20 rounded-full" />
                      </div>
-                     
-                    {/* Title & Desc */}
-                    <div className="mb-6">
-                       <h1 className="text-lg font-bold text-white leading-tight mb-2">{currentVideo.title}</h1>
+
+                    {/* Metadata Section */}
+                    <div className="flex flex-col gap-4 p-4 shrink-0 border-b border-white/5 bg-background-dark">
+                       <div className="flex flex-col gap-1">
+                          <h1 className="text-xl font-bold leading-tight tracking-tight text-white font-display">
+                             {currentVideo.title}
+                          </h1>
+                          <p className="text-xs text-slate-400">1.2M views • 2 hours ago</p>
+                       </div>
+
                        <div className="flex items-center justify-between">
-                          <p className="text-xs text-slate-400">1.2M views • 2 days ago</p>
-                          <div className="flex gap-3">
-                             <button className="flex flex-col items-center gap-1 text-slate-300">
-                                <span className="material-symbols-outlined text-xl">thumb_up</span>
-                                <span className="text-[10px]">12K</span>
+                          <div className="flex items-center gap-2">
+                             <div className="h-10 w-10 rounded-full bg-gradient-to-tr from-primary to-purple-400 p-[2px]">
+                                <div className="h-full w-full rounded-full bg-background-dark p-[1px]">
+                                   <img 
+                                     alt="Channel Profile" 
+                                     className="h-full w-full rounded-full object-cover" 
+                                     src="https://lh3.googleusercontent.com/aida-public/AB6AXuBWSIjSaSI732Dr6wmVgcWv9f2QhAmLQOOtL7xxMZBZxKomVtZAyrleQWv9Rxcq0BKPosBdy5f0l8T-lfwmlhMBMRqIu2wQ6XTC9HgsPyayyyP-EBwtpOF1IX9Hk1EtQxngVV5a6dWCEEFHD02Oj5r2pTILGbsy-KNIClho0DHhrhuihWt9PBbg1FEiEAKPjBu3xdvAR2h6_dIM4lV8i-L3R9DQ6PRsVuzzTGuwXwuw7_BcdvPauf60hIHMDyKN5IVU87VI7pGHiroC"
+                                   />
+                                </div>
+                             </div>
+                             <div className="flex flex-col">
+                                <span className="text-sm font-semibold text-white">Dino Tech Labs</span>
+                                <span className="text-[10px] text-slate-400">840K Subscribers</span>
+                             </div>
+                          </div>
+                          <button className="rounded-full bg-primary px-5 py-2 text-sm font-bold text-white shadow-lg shadow-primary/20 transition-transform active:scale-95">
+                             Subscribe
+                          </button>
+                       </div>
+
+                       {/* Category & Interaction Buttons */}
+                       <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+                          <span className="inline-flex shrink-0 items-center rounded-lg bg-primary/20 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-primary border border-primary/30">
+                             {currentVideo.category.name}
+                          </span>
+                          <div className="flex h-8 shrink-0 items-center gap-3 rounded-full bg-white/5 px-4 border border-white/10">
+                             <button className="flex items-center gap-1.5 hover:text-white transition-colors">
+                                <span className="material-symbols-outlined text-lg">thumb_up</span>
+                                <span className="text-xs">42K</span>
                              </button>
-                             <button className="flex flex-col items-center gap-1 text-slate-300">
-                                <span className="material-symbols-outlined text-xl">share</span>
-                                <span className="text-[10px]">Share</span>
+                             <div className="h-4 w-[1px] bg-white/10"></div>
+                             <button className="flex items-center hover:text-white transition-colors">
+                                <span className="material-symbols-outlined text-lg">thumb_down</span>
                              </button>
+                          </div>
+                          <div className="flex h-8 shrink-0 items-center gap-2 rounded-full bg-white/5 px-4 border border-white/10 hover:bg-white/10 transition-colors cursor-pointer">
+                             <span className="material-symbols-outlined text-lg">share</span>
+                             <span className="text-xs">Share</span>
+                          </div>
+                          <div className="flex h-8 shrink-0 items-center gap-2 rounded-full bg-white/5 px-4 border border-white/10 hover:bg-white/10 transition-colors cursor-pointer">
+                             <span className="material-symbols-outlined text-lg">playlist_add</span>
+                             <span className="text-xs">Save</span>
                           </div>
                        </div>
                     </div>
 
-                    {/* Channel */}
-                    <div className="flex items-center gap-3 p-3 bg-surface-dark rounded-xl mb-6">
-                       <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
-                          <img src={currentVideo.category.iconUrl} className="w-6 h-6" alt="" />
-                       </div>
-                       <div className="flex-1">
-                          <p className="font-bold text-sm text-white">Dino Creator</p>
-                          <p className="text-xs text-slate-400">250K subscribers</p>
-                       </div>
-                       <button className="px-3 py-1.5 bg-white text-black text-xs font-bold rounded-full">Subscribe</button>
-                    </div>
-
                     {/* Related Videos */}
-                    <h3 className="text-sm font-bold text-slate-300 mb-3 uppercase tracking-wider">Up Next</h3>
-                    <div className="space-y-4">
-                        {allVideos.filter(v => v.slug !== currentVideo.slug).map(video => (
-                           <RelatedVideoRow key={video.slug} video={video} />
-                        ))}
+                    <div className="px-4 pt-4 pb-32">
+                       <h3 className="mb-4 text-sm font-bold uppercase tracking-widest text-slate-500">Up Next</h3>
+                       <div className="space-y-4">
+                           {allVideos.filter(v => v.slug !== currentVideo.slug).map(video => (
+                              <RelatedVideoRow key={video.slug} video={video} />
+                           ))}
+                       </div>
                     </div>
                  </motion.div>
               )}
