@@ -5,7 +5,18 @@ export default {
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
-    extend: {},
+    extend: {
+      colors: {
+        "primary": "#ad2bee",
+        "background-light": "#f7f6f8",
+        "background-dark": "#120a16",
+        "surface-dark": "#1c1122",
+        "border-dark": "#2d1b36",
+      },
+      fontFamily: {
+        "display": ["Space Grotesk", "sans-serif"]
+      },
+    },
   },
   plugins: [],
 }
